@@ -1,0 +1,3 @@
+# jupytext pairing: pair .ipynb with .py scripts in notebooks/
+notebooks/*.ipynb   jupytext=py:percent
+notebooks/*.py      jupytext=py:percent

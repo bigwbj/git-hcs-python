@@ -1,0 +1,54 @@
+# Was passiert hier?
+# on: Workflow wird bei jedem Push oder Pull Request auf den main Branch ausgelöst.
+# jobs: Definiert die Jobs, die in diesem Workflow ausgeführt werden. 
+# Repository checkout: Checkt den Code aus dem Repository aus.
+# Set up Python: Richtet die Python-Umgebung ein.
+# Install dependencies: Installiert die Abhängigkeiten aus der requirements.txt Datei.  
+# Run tests: Führt die Tests im tests/ Verzeichnis mit pytest aus.
+
+# Aufgabe nach der Erstellung: Füge pytest in die datei requirements.txt ein, damit es installiert wird.
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.10, 3.11]
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Cache pip
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    - name: Run pre-commit hooks
+      run: |
+        pip install pre-commit
+        pre-commit run --all-files || true
+    - name: Run tests
+      run: |
+        pytest -q
+    - name: Execute notebooks (optional)
+      run: |
+        python -m pip install papermill
+        for nb in notebooks/*.ipynb; do
+          if [ -f "$nb" ]; then
+            papermill "$nb" /tmp/$(basename "$nb")
+          fi
+        done
