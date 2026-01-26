@@ -57,3 +57,4 @@ ax.set_title("Sepal length per species")
 fig.tight_layout()
 fig.savefig("notebooks/fig_sepal_length_by_species.png")
 print("Saved figure: notebooks/fig_sepal_length_by_species.png")
+
